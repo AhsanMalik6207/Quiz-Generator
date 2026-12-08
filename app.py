@@ -1,9 +1,12 @@
 import os
 import streamlit as st
-from dotenv import load_dotenv
 from groq import Groq
 
-load_dotenv()
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
 
 MODEL_NAME = "openai/gpt-oss-120b"
 
@@ -11,11 +14,27 @@ st.set_page_config(page_title="AI Quiz Generator", page_icon="📝", layout="cen
 st.title("AI Quiz Generator")
 st.caption(f"Generate custom multiple-choice quizzes powered by Groq ({MODEL_NAME})")
 
-api_key = os.getenv("GROQ_API_KEY") or st.text_input(
-    "Groq API Key",
-    type="password",
-    help="Get a free API key at console.groq.com/keys",
-)
+
+def get_groq_api_key() -> str:
+    try:
+        secret_key = st.secrets.get("GROQ_API_KEY", "")
+        if secret_key:
+            return str(secret_key).strip()
+    except Exception:
+        pass
+
+    env_key = os.getenv("GROQ_API_KEY", "")
+    if env_key:
+        return env_key.strip()
+
+    return st.text_input(
+        "Groq API Key",
+        type="password",
+        help="Add GROQ_API_KEY to Streamlit Secrets or enter it here.",
+    ).strip()
+
+
+api_key = get_groq_api_key()
 
 topic = st.text_input("Quiz Topic", placeholder="e.g., Python Basics, World History, Solar System")
 num_questions = st.slider("Number of Questions", min_value=1, max_value=10, value=5)
@@ -24,7 +43,7 @@ include_answers = st.checkbox("Include Answer Key & Explanations", value=True)
 
 if st.button("Generate Quiz", type="primary"):
     if not api_key:
-        st.error("Please provide a GROQ_API_KEY in your environment or input box.")
+        st.error("Please configure GROQ_API_KEY in Streamlit Secrets, your environment, or the input box.")
     elif not topic.strip():
         st.error("Please enter a quiz topic.")
     else:
