@@ -5,9 +5,11 @@ from groq import Groq
 
 load_dotenv()
 
+MODEL_NAME = "openai/gpt-oss-120b"
+
 st.set_page_config(page_title="AI Quiz Generator", page_icon="📝", layout="centered")
 st.title("AI Quiz Generator")
-st.caption("Generate custom multiple-choice quizzes powered by Groq")
+st.caption(f"Generate custom multiple-choice quizzes powered by Groq ({MODEL_NAME})")
 
 api_key = os.getenv("GROQ_API_KEY") or st.text_input(
     "Groq API Key",
@@ -43,7 +45,7 @@ if st.button("Generate Quiz", type="primary"):
         with st.spinner("Generating your quiz..."):
             try:
                 response = client.chat.completions.create(
-                    model="llama-3.1-8b-instant",
+                    model=MODEL_NAME,
                     messages=[
                         {
                             "role": "system",
